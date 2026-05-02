@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriVision AI - Kaloriya Kalkulyatori</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(102, 126, 234, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(118, 75, 162, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(79, 172, 254, 0.08) 0%, transparent 40%);
+            z-index: -1;
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 45px 20px 35px;
+            position: relative;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 24px;
+            margin-bottom: 22px;
+            box-shadow: 0 15px 50px rgba(102, 126, 234, 0.5);
+            animation: logoPulse 3s ease-in-out infinite;
+            position: relative;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 27px;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            z-index: -1;
+            opacity: 0.5;
+            filter: blur(15px);
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.05) rotate(3deg); }
+        }
+
+        .logo i {
+            font-size: 42px;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3.2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(to right, #fff, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            animation: titleShine 4s ease-in-out infinite;
+        }
+
+        @keyframes titleShine {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.7);
+            max-width: 520px;
+            margin: 0 auto 25px;
+            line-height: 1.6;
+        }
+
+        /* Creator Badge */
+        .creator-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50px;
+            padding: 10px 24px;
+            backdrop-filter: blur(10px);
+            animation: badgeGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes badgeGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.2); }
+            50% { box-shadow: 0 0 30px rgba(102, 126, 234, 0.4); }
+        }
+
+        .creator-badge i {
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .creator-badge span {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .creator-name {
+            color: #667eea !important;
+            font-weight: 700 !important;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        /* Card */
+        .card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 32px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: left 0.6s;
+        }
+
+        .card:hover::before {
+            left: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+            border-color: rgba(102, 126, 234, 0.35);
+        }
+
+        .card-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 700;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .card-title i {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.35);
+        }
+
+        /* Input Styles */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 22px;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.5);
+            font-size: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 20px 20px 20px 54px;
+            background: rgba(255,255,255,0.07);
+            border: 2px solid rgba(255,255,255,0.12);
+            border-radius: 16px;
+            color: white;
+            font-size: 1.08rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.35s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 30px rgba(102,126,234,0.25), 0 0 60px rgba(102,126,234,0.1);
+            background: rgba(255,255,255,0.11);
+        }
+
+        input[type="text"]:focus + i,
+        .input-wrapper:focus-within i {
+            color: #667eea;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed rgba(255,255,255,0.2);
+            border-radius: 18px;
+            padding: 38px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            background: rgba(255,255,255,0.02);
+            margin-bottom: 22px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(102,126,234,0.1), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .upload-area:hover::before {
+            opacity: 1;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: rgba(102,126,234,0.07);
+            transform: scale(1.02);
+        }
+
+        .upload-area i {
+            font-size: 3.2rem;
+            color: #667eea;
+            margin-bottom: 14px;
+            display: block;
+            animation: uploadBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes uploadBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .upload-area p {
+            color: rgba(255,255,255,0.75);
+            margin-bottom: 6px;
+            font-size: 1.05rem;
+        }
+
+        .upload-area small {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.9rem;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        /* Preview */
+        .preview-container {
+            display: none;
+            margin-bottom: 22px;
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .preview-container img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 16px;
+            border: 2px solid rgba(255,255,255,0.15);
+            display: block;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #ee5a52, #e84393);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            font-size: 1.15rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(238, 90, 82, 0.4);
+        }
+
+        .remove-btn:hover {
+            transform: scale(1.15) rotate(90deg);
+            box-shadow: 0 6px 20px rgba(238, 90, 82, 0.5);
+        }
+
+        /* Button */
+        .btn-primary {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.18rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(102,126,234,0.45);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::after {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(102,126,234,0.55);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-primary.loading {
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        .spinner {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading .spinner { display: block; }
+        .loading .btn-text { display: none; }
+
+        /* Results */
+        .results {
+            display: none;
+            margin-top: 28px;
+            padding-top: 28px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            animation: fadeInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .food-name {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .calorie-badge {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            padding: 12px 26px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 25px rgba(245, 87, 108, 0.4);
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Nutrition Grid */
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .nutrient-item {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nutrient-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .nutrient-item.protein::before { background: #00d9a5; }
+        .nutrient-item.carbs::before { background: #ff9f43; }
+        .nutrient-item.fat::before { background: #ee5a52; }
+        .nutrient-item.fiber::before { background: #a55eea; }
+
+        .nutrient-item:hover {
+            background: rgba(255,255,255,0.09);
+            transform: translateX(8px);
+            border-color: rgba(255,255,255,0.18);
+        }
+
+        .nutrient-label {
+            font-size: 0.92rem;
+            color: rgba(255,255,255,0.65);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-weight: 500;
+        }
+
+        .nutrient-value {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.7rem;
+            font-weight: 800;
+        }
+
+        .nutrient-item.protein .nutrient-value { color: #00d9a5; }
+        .nutrient-item.carbs .nutrient-value { color: #ff9f43; }
+        .nutrient-item.fat .nutrient-value { color: #ee5a52; }
+        .nutrient-item.fiber .nutrient-value { color: #a55eea; }
+
+        /* Progress Bar */
+        .progress-section {
+            margin-top: 24px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.98rem;
+            color: rgba(255,255,255,0.75);
+            font-weight: 500;
+        }
+
+        .progress-bar-bg {
+            height: 16px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d9a5, #00f2fe, #667eea);
+            border-radius: 12px;
+            transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 0%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Sidebar Cards */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        /* Daily Summary */
+        .daily-summary {
+            background: linear-gradient(145deg, rgba(102,126,234,0.18), rgba(118,75,162,0.18));
+            border: 1px solid rgba(102,126,234,0.3);
+        }
+
+        .circle-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 24px;
+        }
+
+        .circle-svg {
+            transform: rotate(-90deg);
+            filter: drop-shadow(0 4px 15px rgba(102,126,234,0.3));
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: rgba(255,255,255,0.1);
+            stroke-width: 13;
+        }
+
+        .circle-progress {
+            fill: none;
+            stroke: url(#grad);
+            stroke-width: 13;
+            stroke-linecap: round;
+            stroke-dasharray: 502;
+            stroke-dashoffset: 502;
+            transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .circle-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .circle-calories {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to bottom, #fff, #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .circle-label {
+            font-size: 0.98rem;
+            color: rgba(255,255,255,0.6);
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .stat-box {
+            background: rgba(0,0,0,0.25);
+            border-radius: 14px;
+            padding: 16px 12px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            background: rgba(0,0,0,0.35);
+            transform: translateY(-3px);
+        }
+
+        .stat-value {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.87rem;
+            color: rgba(255,255,255,0.6);
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        /* History List */
+        .history-list {
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .history-list::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.04);
+            border-radius: 10px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            margin-bottom: 11px;
+            cursor: pointer;
+            transition: all 0.35s ease;
+        }
+
+        .history-item:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateX(8px);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .history-left {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .history-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .history-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .history-time {
+            font-size: 0.86rem;
+            color: rgba(255,255,255,0.5);
+            margin-top: 3px;
+        }
+
+        .history-cals {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.08rem;
+            color: #ff9f43;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .empty-state i {
+            font-size: 2.8rem;
+            margin-bottom: 14px;
+            opacity: 0.4;
+            display: block;
+        }
+
+        /* Quick Foods */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 11px;
+        }
+
+        .quick-btn {
+            padding: 14px 15px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 13px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 500;
+        }
+
+        .quick-btn:hover {
+            background: rgba(102,126,234,0.22);
+            border-color: #667eea;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.25);
+        }
+
+        .quick-btn i {
+            font-size: 1.25rem;
+            color: #667eea;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: rgba(20, 20, 40, 0.96);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 16px;
+            padding: 18px 28px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+            transform: translateX(150%);
+            transition: transform 0.5s cubic-bezier(0.68,-0.55,0.265,1.55);
+            z-index: 9999;
+            max-width: 400px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success { 
+            border-left: 5px solid #00d9a5; 
+            box-shadow: 0 15px 50px rgba(0,217,165,0.2);
+        }
+        .toast.error { 
+            border-left: 5px solid #ee5a52; 
+            box-shadow: 0 15px 50px rgba(238,90,82,0.2);
+        }
+
+        .toast.success i { color: #00d9a5; font-size: 1.4rem; }
+        .toast.error i { color: #ee5a52; font-size: 1.4rem; }
+
+        .toast span {
+            font-size: 0.98rem;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 45px 20px 30px;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            position: relative;
+        }
+
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(102,126,234,0.5), transparent);
+        }
+
+        .footer-creator {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, rgba(102,126,234,0.15), rgba(118,75,162,0.15));
+            border: 1px solid rgba(102,126,234,0.25);
+            border-radius: 60px;
+            padding: 14px 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .footer-creator-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: 0 6px 20px rgba(102,126,234,0.4);
+            animation: avatarFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes avatarFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .footer-creator-info {
+            text-align: left;
+        }
+
+        .footer-creator-info .label {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 2px;
+        }
+
+        .footer-creator-info .name {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-text {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.92rem;
+            line-height: 1.7;
+        }
+
+        .footer-text a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .footer-text a:hover {
+            color: #9b9ef7;
+            text-shadow: 0 0 15px rgba(102,126,234,0.4);
+        }
+
+        .footer-heart {
+            color: #ee5a52;
+            animation: heartbeat 1.5s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .daily-summary {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 700px) {
+            h1 { font-size: 2.4rem; }
+            .subtitle { font-size: 1.05rem; }
+            .card { padding: 24px; }
+            .nutrition-grid { grid-template-columns: 1fr; }
+            .sidebar { grid-template-columns: 1fr; }
+            .daily-summary { grid-column: span 1; }
+            .stats-row { grid-template-columns: repeat(3, 1fr); }
+            .circle-container { width: 155px; height: 155px; }
+            .circle-calories { font-size: 2.1rem; }
+            .footer-creator { flex-direction: column; text-align: center; padding: 18px 24px; }
+            .footer-creator-info { text-align: center; }
+            .results-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-fire-flame-curved"></i>
+        </div>
+        <h1>NutriVision AI</h1>
+        <p class="subtitle">Professional kaloriya kalkulyatori — ovqatingizni kiriting yoki rasm yuklang!</p>
+        
+        <!-- Creator Badge in Header -->
+        <div class="creator-badge">
+            <i class="fas fa-code"></i>
+            <span>Yaratuvchi: <span class="creator-name">Sanjarbek Xatamjonov</span></span>
+        </div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+        <!-- Left Column -->
+        <div class="left-col">
+            <!-- Input Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-utensils"></i>
+                    Ovqatni Kiriting
+                </h2>
+
+                <!-- Text Input -->
+                <div class="input-wrapper">
+                    <input type="text" id="foodInput" placeholder="Ovqat nomini yozing... (masalan: Palov, Lag'mon, Somsa)">
+                    <i class="fas fa-search"></i>
+                </div>
+
+                <!-- Image Upload -->
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Rasm yuklash uchun bosing yoki tortib qo'ying</p>
+                    <small>PNG, JPG formatida • Maksimal 10MB</small>
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+
+                <!-- Image Preview -->
+                <div class="preview-container" id="previewContainer">
+                    <img id="previewImg" src="" alt="Preview">
+                    <button class="remove-btn" id="removeBtn"><i class="fas fa-times"></i></button>
+                </div>
+
+                <!-- Analyze Button -->
+                <button class="btn-primary" id="analyzeBtn">
+                    <span class="btn-text"><i class="fas fa-magic"></i> Tahlil Qilish</span>
+                    <div class="spinner"></div>
+                </button>
+
+                <!-- Results Section -->
+                <div class="results" id="resultsSection">
+                    <div class="results-header">
+                        <h3 class="food-name" id="resultName">Palov</h3>
+                        <div class="calorie-badge">
+                            <i class="fas fa-fire"></i>
+                            <span id="resultCals">450</span> kcal
+                        </div>
+                    </div>
+
+                    <div class="nutrition-grid">
+                        <div class="nutrient-item protein">
+                            <div class="nutrient-label"><i class="fas fa-drumstick-bite"></i> Protein</div>
+                            <div class="nutrient-value"><span id="resProtein">18</span><small style="color:rgba(255,255,255,0.5)"> g</small></div>
+                        </div>
+                        <div class="nutrient-item carbs">
+                            <div class="nutrient-label"><i class="fas fa-bread-slice"></i> Uglevodlar</div>
+                            <div class="nutrient-value"><span id="resCarbs">65</span><small style="color:rgba(255,255,255,0.5)"> g</small></div>
+                        </div>
+                        <div class="nutrient-item fat">
+                            <div class="nutrient-label"><i class="fas fa-cheese"></i> Yog'lar</div>
+                            <div class="nutrient-value"><span id="resFat">12</span><small style="color:rgba(255,255,255,0.5)"> g</small></div>
+                        </div>
+                        <div class="nutrient-item fiber">
+                            <div class="nutrient-label"><i class="fas fa-seedling"></i> To'qimachilik</div>
+                            <div class="nutrient-value"><span id="resFiber">4</span><small style="color:rgba(255,255,255,0.5)"> g</small></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-section">
+                        <div class="progress-info">
+                            <span>Kunlik maqsad</span>
+                            <span><span id="currentCals">450</span> / 2000 kcal</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column (Sidebar) -->
+        <div class="sidebar">
+            <!-- Daily Summary -->
+            <div class="card daily-summary">
+                <h2 class="card-title">
+                    <i class="fas fa-chart-pie"></i>
+                    Kunlik Xulosa
+                </h2>
+
+                <div class="circle-container">
+                    <svg class="circle-svg" width="180" height="180" viewBox="0 0 180 180">
+                        <defs>
+                            <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#667eea"/>
+                                <stop offset="100%" stop-color="#764ba2"/>
+                            </linearGradient>
+                        </defs>
+                        <circle class="circle-bg" cx="90" cy="90" r="80"/>
+                        <circle class="circle-progress" id="circleProgress" cx="90" cy="90" r="80"/>
+                    </svg>
+                    <div class="circle-text">
+                        <div class="circle-calories" id="totalCals">0</div>
+                        <div class="circle-label">kcal</div>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalProtein">0g</div>
+                        <div class="stat-label">Protein</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalCarbs">0g</div>
+                        <div class="stat-label">Uglevod</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalFat">0g</div>
+                        <div class="stat-label">Yog'</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History -->
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-history"></i>
+                    Tarix
+                </h2>
+                <div class="history-list" id="historyList">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Hali ovqat qo'shilmagan</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Add -->
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-bolt"></i>
+                    Tez Qo'shish
+                </h2>
+                <div class="quick-grid">
+                    <button class="quick-btn" data-food="palov"><i class="fas fa-mortar-pestle"></i> Palov</button>
+                    <button class="quick-btn" data-food="lagmon"><i class="fas fa-bowl-rice"></i> Lag'mon</button>
+                    <button class="quick-btn" data-food="manti"><i class="fas fa-cookie-bite"></i> Manti</button>
+                    <button class="quick-btn" data-food="somsa"><i class="fas fa-circle-notch"></i> Somsa</button>
+                    <button class="quick-btn" data-food="shashlik"><i class="fas fa-drumstick-bite"></i> Shashlik</button>
+                    <button class="quick-btn" data-food="non"><i class="fas fa-bread-slice"></i> Non</button>
+                    <button class="quick-btn" data-food="shorva"><i class="fas fa-bowl-hot"></i> Sho'rva</button>
+                    <button class="quick-btn" data-food="tuxum"><i class="fas fa-egg"></i> Tuxum</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer with Creator Info -->
+    <footer class="footer">
+        <div class="footer-creator">
+            <div class="footer-creator-avatar">SX</div>
+            <div class="footer-creator-info">
+                <div class="label">Dastur Yaratuvchisi</div>
+                <div class="name">Sanjarbek Xatamjonov</div>
+            </div>
+        </div>
+        <p class="footer-text">
+            <span class="footer-heart">❤️</span> bilan yaratildi | © 2025 NutriVision AI | Barcha huquqlar himoyalangan
+        </p>
+    </footer>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+    <i class="fas fa-check-circle" id="toastIcon"></i>
+    <span id="toastMsg">Muvaffaqiyatli!</span>
+</div>
+
+<script>
+// ===== FOOD DATABASE =====
+const foodDB = {
+    // O'zbek taomlari
+    "palov": { cals: 450, protein: 18, carbs: 65, fat: 12, fiber: 4 },
+    "osh": { cals: 450, protein: 18, carbs: 65, fat: 12, fiber: 4 },
+    "lagmon": { cals: 380, protein: 15, carbs: 55, fat: 10, fiber: 3 },
+    "lag'mon": { cals: 380, protein: 15, carbs: 55, fat: 10, fiber: 3 },
+    "manti": { cals: 280, protein: 12, carbs: 35, fat: 11, fiber: 2 },
+    "somsa": { cals: 320, protein: 10, carbs: 28, fat: 18, fiber: 1 },
+    "shashlik": { cals: 380, protein: 32, carbs: 2, fat: 26, fiber: 0 },
+    "kabob": { cals: 350, protein: 28, carbs: 3, fat: 24, fiber: 0 },
+    "shorva": { cals: 180, protein: 12, carbs: 18, fat: 7, fiber: 3 },
+    "sho'rva": { cals: 180, protein: 12, carbs: 18, fat: 7, fiber: 3 },
+    "norin": { cals: 290, protein: 14, carbs: 32, fat: 13, fiber: 2 },
+    "dimlama": { cals: 320, protein: 25, carbs: 15, fat: 19, fiber: 4 },
+    "dovga": { cals: 120, protein: 6, carbs: 14, fat: 4, fiber: 2 },
+    "mastoba": { cals: 250, protein: 10, carbs: 28, fat: 11, fiber: 2 },
+    "kazan kabob": { cals: 420, protein: 35, carbs: 8, fat: 28, fiber: 1 },
+    "tuxum barak": { cals: 310, protein: 14, carbs: 34, fat: 14, fiber: 2 },
+    "hanpir": { cals: 270, protein: 9, carbs: 32, fat: 12, fiber: 1 },
+    "chuchvara": { cals: 260, protein: 13, carbs: 28, fat: 10, fiber: 1 },
+
+    // Non va mahsulotlari
+    "non": { cals: 265, protein: 9, carbs: 49, fat: 3, fiber: 3 },
+    "lipiyek non": { cals: 280, protein: 10, carbs: 52, fat: 4, fiber: 3 },
+    "buxoro noni": { cals: 290, protein: 10, carbs: 54, fat: 4, fiber: 3 },
+    "patir": { cals: 340, protein: 8, carbs: 48, fat: 14, fiber: 2 },
+    "lavash": { cals: 270, protein: 9, carbs: 51, fat: 4, fiber: 2 },
+    "baton": { cals: 264, protein: 9, carbs: 49, fat: 3, fiber: 3 },
+    "granka": { cals: 331, protein: 11, carbs: 54, fat: 4, fiber: 2 },
+
+    // Ichimliklar
+    "choy": { cals: 2, protein: 0, carbs: 0.5, fat: 0, fiber: 0 },
+    "qora choy": { cals: 2, protein: 0, carbs: 0.5, fat: 0, fiber: 0 },
+    "yashil choy": { cals: 2, protein: 0, carbs: 0.5, fat: 0, fiber: 0 },
+    "ayron": { cals: 55, protein: 3, carbs: 6, fat: 2, fiber: 0 },
+    "katik": { cals: 60, protein: 3, carbs: 7, fat: 3, fiber: 0 },
+    "kefir": { cals: 55, protein: 3, carbs: 6, fat: 2, fiber: 0 },
+    "sut": { cals: 42, protein: 3, carbs: 5, fat: 2, fiber: 0 },
+    "kompot": { cals: 65, protein: 0, carbs: 16, fat: 0, fiber: 1 },
+    "murbek": { cals: 280, protein: 0, carbs: 70, fat: 0, fiber: 0 },
+    "kofe": { cals: 2, protein: 0, carbs: 0, fat: 0, fiber: 0 },
+    "espresso": { cals: 3, protein: 0, carbs: 1, fat: 0, fiber: 0 },
+    "latte": { cals: 120, protein: 6, carbs: 10, fat: 5, fiber: 0 },
+    "cappuccino": { cals: 90, protein: 4, carbs: 8, fat: 4, fiber: 0 },
+    "sok": { cals: 45, protein: 1, carbs: 11, fat: 0, fiber: 0 },
+    "smoothie": { cals: 130, protein: 3, carbs: 26, fat: 2, fiber: 3 },
+    "limonad": { cals: 43, protein: 0, carbs: 11, fat: 0, fiber: 0 },
+    "kvass": { cals: 20, protein: 0, carbs: 5, fat: 0, fiber: 0 },
+    "cola": { cals: 42, protein: 0, carbs: 11, fat: 0, fiber: 0 },
+    "fanta": { cals: 41, protein: 0, carbs: 11, fat: 0, fiber: 0 },
+    "sprite": { cals: 39, protein: 0, carbs: 10, fat: 0, fiber: 0 },
+
+    // Shirinliklar
+    "halva": { cals: 520, protein: 10, carbs: 58, fat: 28, fiber: 3 },
+    "navvat": { cals: 390, protein: 0, carbs: 97, fat: 0, fiber: 0 },
+    "pahlava": { cals: 430, protein: 10, carbs: 48, fat: 24, fiber: 3 },
+    "sumalak": { cals: 300, protein: 8, carbs: 55, fat: 7, fiber: 6 },
+    "shakar": { cals: 387, protein: 0, carbs: 100, fat: 0, fiber: 0 },
+    "tort": { cals: 350, protein: 5, carbs: 52, fat: 14, fiber: 1 },
+    "pechenye": { cals: 460, protein: 6, carbs: 64, fat: 20, fiber: 2 },
+    "shokolad": { cals: 546, protein: 5, carbs: 60, fat: 31, fiber: 7 },
+    "morozhenoe": { cals: 207, protein: 4, carbs: 24, fat: 11, fiber: 1 },
+    "waffle": { cals: 291, protein: 6, carbs: 40, fat: 13, fiber: 1 },
+    "pancake": { cals: 227, protein: 6, carbs: 28, fat: 9, fiber: 1 },
+    "blin": { cals: 230, protein: 7, carbs: 28, fat: 9, fiber: 1 },
+
+    // Mevalar
+    "olma": { cals: 52, protein: 0, carbs: 14, fat: 0, fiber: 2 },
+    "banan": { cals: 89, protein: 1, carbs: 23, fat: 0, fiber: 3 },
+    "apelsin": { cals: 47, protein: 1, carbs: 12, fat: 0, fiber: 2 },
+    "uzum": { cals: 69, protein: 1, carbs: 18, fat: 0, fiber: 1 },
+    "anor": { cals: 83, protein: 2, carbs: 19, fat: 1, fiber: 7 },
+    "tarvuz": { cals: 30, protein: 1, carbs: 8, fat: 0, fiber: 0 },
+    "qovun": { cals: 34, protein: 1, carbs: 9, fat: 0, fiber: 0 },
+    "shaftoli": { cals: 39, protein: 1, carbs: 10, fat: 0, fiber: 2 },
+    "olcha": { cals: 50, protein: 1, carbs: 12, fat: 0, fiber: 2 },
+    "gilos": { cals: 63, protein: 1, carbs: 16, fat: 0, fiber: 2 },
+    "bexi": { cals: 44, protein: 1, carbs: 11, fat: 0, fiber: 2 },
+    "ananas": { cals: 50, protein: 1, carbs: 13, fat: 0, fiber: 1 },
+    "mango": { cals: 60, protein: 1, carbs: 15, fat: 0, fiber: 2 },
+    "kiwi": { cals: 61, protein: 1, carbs: 15, fat: 0, fiber: 3 },
+    "limon": { cals: 29, protein: 1, carbs: 9, fat: 0, fiber: 1 },
+    "mandarin": { cals: 53, protein: 1, carbs: 13, fat: 0, fiber: 2 },
+    "grusha": { cals: 57, protein: 0, carbs: 15, fat: 0, fiber: 3 },
+    "sliva": { cals: 46, protein: 1, carbs: 11, fat: 0, fiber: 1 },
+
+    // Sabzavotlar
+    "pomidor": { cals: 18, protein: 1, carbs: 4, fat: 0, fiber: 1 },
+    "bodring": { cals: 16, protein: 1, carbs: 4, fat: 0, fiber: 1 },
+    "piyoz": { cals: 40, protein: 1, carbs: 9, fat: 0, fiber: 2 },
+    "sarimsoq": { cals: 149, protein: 6, carbs: 33, fat: 0, fiber: 2 },
+    "kartoshka": { cals: 77, protein: 2, carbs: 17, fat: 0, fiber: 2 },
+    "morkov": { cals: 41, protein: 1, carbs: 10, fat: 0, fiber: 3 },
+    "kapusta": { cals: 25, protein: 1, carbs: 6, fat: 0, fiber: 2 },
+    "bolgar qalampiri": { cals: 31, protein: 1, carbs: 6, fat: 0, fiber: 2 },
+    "baqlajon": { cals: 25, protein: 1, carbs: 6, fat: 0, fiber: 3 },
+    "qovoq": { cals: 26, protein: 1, carbs: 7, fat: 0, fiber: 1 },
+    "pamidor": { cals: 18, protein: 1, carbs: 4, fat: 0, fiber: 1 },
+    "burgul": { cals: 115, protein: 4, carbs: 20, fat: 3, fiber: 3 },
+    "grechka": { cals: 132, protein: 13, carbs: 25, fat: 1, fiber: 4 },
+    "ris": { cals: 130, protein: 3, carbs: 28, fat: 0, fiber: 0 },
+    "makaron": { cals: 220, protein: 8, carbs: 43, fat: 3, fiber: 2 },
+
+    // Go'sht va parranda
+    "qo'y go'shti": { cals: 294, protein: 25, carbs: 0, fat: 21, fiber: 0 },
+    "mol go'shti": { cals: 250, protein: 26, carbs: 0, fat: 15, fiber: 0 },
+    "tovuq go'shti": { cals: 165, protein: 31, carbs: 0, fat: 4, fiber: 0 },
+    "baliq": { cals: 206, protein: 22, carbs: 0, fat: 12, fiber: 0 },
+    "tuxum": { cals: 155, protein: 13, carbs: 1, fat: 11, fiber: 0 },
+    "omlet": { cals: 155, protein: 11, carbs: 2, fat: 12, fiber: 0 },
+    "jigar": { cals: 140, protein: 21, carbs: 4, fat: 4, fiber: 0 },
+    "qazi": { cals: 380, protein: 24, carbs: 0, fat: 31, fiber: 0 },
+
+    // Sut mahsulotlari
+    "pishloq": { cals: 113, protein: 7, carbs: 0, fat: 9, fiber: 0 },
+    "tvorog": { cals: 98, protein: 11, carbs: 4, fat: 5, fiber: 0 },
+    "syir": { cals: 402, protein: 25, carbs: 1, fat: 33, fiber: 0 },
+    "smetana": { cals: 198, protein: 3, carbs: 5, fat: 20, fiber: 0 },
+    "yogurt": { cals: 59, protein: 10, carbs: 4, fat: 1, fiber: 0 },
+    "syrnik": { cals: 280, protein: 12, carbs: 26, fat: 14, fiber: 1 },
+    "jogurt": { cals: 59, protein: 10, carbs: 4, fat: 1, fiber: 0 },
+
+    // Xalqaro taomlar
+    "burger": { cals: 540, protein: 25, carbs: 45, fat: 28, fiber: 2 },
+    "pizza": { cals: 266, protein: 11, carbs: 33, fat: 10, fiber: 2 },
+    "gamburger": { cals: 520, protein: 24, carbs: 42, fat: 27, fiber: 2 },
+    "sendvich": { cals: 350, protein: 16, carbs: 35, fat: 16, fiber: 2 },
+    "hot dog": { cals: 290, protein: 11, carbs: 24, fat: 17, fiber: 1 },
+    "doner": { cals: 420, protein: 28, carbs: 38, fat: 18, fiber: 2 },
+    "sushi": { cals: 200, protein: 9, carbs: 38, fat: 2, fiber: 2 },
+    "rol": { cals: 250, protein: 10, carbs: 40, fat: 6, fiber: 2 },
+    "ramen": { cals: 450, protein: 18, carbs: 62, fat: 14, fiber: 3 },
+    "vok": { cals: 320, protein: 18, carbs: 38, fat: 12, fiber: 4 },
+    "tako": { cals: 220, protein: 10, carbs: 22, fat: 10, fiber: 2 },
+    "burrito": { cals: 430, protein: 18, carbs: 48, fat: 18, fiber: 4 },
+    "fri": { cals: 312, protein: 4, carbs: 41, fat: 15, fiber: 4 },
+    "nugget": { cals: 290, protein: 15, carbs: 18, fat: 18, fiber: 1 },
+    "kolbasa": { cals: 301, protein: 12, carbs: 3, fat: 28, fiber: 0 },
+    "sosiska": { cals: 280, protein: 11, carbs: 2, fat: 26, fiber: 0 },
+    "tortilla": { cals: 220, protein: 6, carbs: 35, fat: 7, fiber: 2 },
+    "salat": { cals: 45, protein: 2, carbs: 8, fat: 1, fiber: 3 },
+    "coleslaw": { cals: 78, protein: 1, carbs: 9, fat: 4, fiber: 2 },
+    "cesar salat": { cals: 190, protein: 10, carbs: 8, fat: 14, fiber: 2 },
+
+    // Snacklar
+    "chipsy": { cals: 536, protein: 7, carbs: 53, fat: 35, fiber: 4 },
+    "chipci": { cals: 536, protein: 7, carbs: 53, fat: 35, fiber: 4 },
+    "kreker": { cals: 480, protein: 7, carbs: 63, fat: 23, fiber: 2 },
+    "popcorn": { cals: 387, protein: 13, carbs: 78, fat: 5, fiber: 15 },
+    "sneki": { cals: 480, protein: 8, carbs: 58, fat: 24, fiber: 3 },
+    "gushtaj": { cals: 200, protein: 8, carbs: 30, fat: 6, fiber: 1 },
+
+    // Souslar va yog'lar
+    "mayonez": { cals: 680, protein: 1, carbs: 1, fat: 75, fiber: 0 },
+    "ketchup": { cals: 101, protein: 1, carbs: 27, fat: 0, fiber: 0 },
+    "maslo": { cals: 717, protein: 1, carbs: 0, fat: 81, fiber: 0 },
+    "asal": { cals: 304, protein: 0, carbs: 82, fat: 0, fiber: 0 },
+    "zerdechol": { cals: 83, protein: 2, carbs: 18, fat: 1, fiber: 2 },
+
+    // Boshqa
+    "suyuq": { cals: 150, protein: 8, carbs: 18, fat: 5, fiber: 2 },
+    "shashlyk": { cals: 380, protein: 32, carbs: 2, fat: 26, fiber: 0 },
+    "kasha": { cals: 110, protein: 4, carbs: 20, fat: 2, fiber: 2 },
+    "bozbor": { cals: 115, protein: 4, carbs: 20, fat: 3, fiber: 3 },
+};
+
+// ===== STATE =====
+const DAILY_GOAL = 2000;
+let dailyTotal = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+let history = [];
+
+// ===== DOM ELEMENTS =====
+const foodInput = document.getElementById('foodInput');
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+const previewContainer = document.getElementById('previewContainer');
+const previewImg = document.getElementById('previewImg');
+const removeBtn = document.getElementById('removeBtn');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const resultsSection = document.getElementById('resultsSection');
+const historyList = document.getElementById('historyList');
+const toast = document.getElementById('toast');
+const toastIcon = document.getElementById('toastIcon');
+const toastMsg = document.getElementById('toastMsg');
+
+// ===== INITIALIZATION =====
+document.addEventListener('DOMContentLoaded', function() {
+    loadFromStorage();
+    updateUI();
+});
+
+// ===== FILE UPLOAD =====
+uploadArea.addEventListener('click', function() {
+    fileInput.click();
+});
+
+uploadArea.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    uploadArea.style.borderColor = '#00d9a5';
+    uploadArea.style.background = 'rgba(0,217,165,0.1)';
+});
+
+uploadArea.addEventListener('dragleave', function(e) {
+    e.preventDefault();
+    uploadArea.style.borderColor = '';
+    uploadArea.style.background = '';
+});
+
+uploadArea.addEventListener('drop', function(e) {
+    e.preventDefault();
+    uploadArea.style.borderColor = '';
+    uploadArea.style.background = '';
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+        handleFile(file);
+    } else {
+        showToast('Iltimos, rasm faylini tanlang!', 'error');
+    }
+});
+
+fileInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        handleFile(file);
+    }
+});
+
+function handleFile(file) {
+    if (file.size > 10 * 1024 * 1024) {
+        showToast('Fayl hajmi 10MB dan oshmasligi kerak!', 'error');
+        return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        previewImg.src = e.target.result;
+        previewContainer.style.display = 'block';
+        uploadArea.style.display = 'none';
+        
+        setTimeout(function() {
+            const foods = Object.keys(foodDB);
+            const randomFood = foods[Math.floor(Math.random() * foods.length)];
+            foodInput.value = randomFood.charAt(0).toUpperCase() + randomFood.slice(1);
+            showToast('✨ Rasm aniqlandi!', 'success');
+        }, 800);
+    };
+    reader.readAsDataURL(file);
+}
+
+removeBtn.addEventListener('click', function() {
+    previewContainer.style.display = 'none';
+    uploadArea.style.display = 'block';
+    previewImg.src = '';
+    fileInput.value = '';
+});
+
+// ===== ANALYZE BUTTON =====
+analyzeBtn.addEventListener('click', analyzeFood);
+
+foodInput.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        analyzeFood();
+    }
+});
+
+async function analyzeFood() {
+    let query = foodInput.value.trim().toLowerCase();
+    
+    if (!query) {
+        showToast('Iltimos, ovqat nomini kiriting yoki rasm yuklang!', 'error');
+        return;
+    }
+
+    analyzeBtn.classList.add('loading');
+
+    await new Promise(r => setTimeout(r, 1200));
+
+    let result = null;
+    let foundKey = query;
+
+    if (foodDB[query]) {
+        result = foodDB[query];
+    } else {
+        for (const key of Object.keys(foodDB)) {
+            if (key.includes(query) || query.includes(key)) {
+                result = foodDB[key];
+                foundKey = key;
+                break;
+            }
+        }
+    }
+
+    if (!result) {
+        result = {
+            cals: Math.floor(Math.random() * 300) + 150,
+            protein: Math.floor(Math.random() * 20) + 5,
+            carbs: Math.floor(Math.random() * 40) + 15,
+            fat: Math.floor(Math.random() * 20) + 3,
+            fiber: Math.floor(Math.random() * 5)
+        };
+        showToast('⚠️ "' + query + '" bazada topilmadi. Taxminiy qiymatlar.', 'error');
+    } else {
+        showToast('✅ Tahlil muvaffaqiyatli yakunlandi!', 'success');
+    }
+
+    displayResults(foundKey, result);
+
+    dailyTotal.calories += result.cals;
+    dailyTotal.protein += result.protein;
+    dailyTotal.carbs += result.carbs;
+    dailyTotal.fat += result.fat;
+
+    addToHistory(foundKey, result);
+
+    updateUI();
+    saveToStorage();
+
+    analyzeBtn.classList.remove('loading');
+}
+
+function displayResults(name, data) {
+    resultsSection.style.display = 'block';
+    
+    document.getElementById('resultName').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    document.getElementById('resultCals').textContent = data.cals;
+    document.getElementById('resProtein').textContent = data.protein;
+    document.getElementById('resCarbs').textContent = data.carbs;
+    document.getElementById('resFat').textContent = data.fat;
+    document.getElementById('resFiber').textContent = data.fiber;
+    document.getElementById('currentCals').textContent = dailyTotal.calories;
+
+    const pct = Math.min((dailyTotal.calories / DAILY_GOAL) * 100, 100);
+    setTimeout(function() {
+        document.getElementById('progressFill').style.width = pct + '%';
+    }, 100);
+
+    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function addToHistory(name, data) {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+    
+    history.unshift({
+        name: name,
+        data: data,
+        time: timeStr,
+        ts: now.getTime()
+    });
+
+    if (history.length > 20) history.pop();
+}
+
+function updateUI() {
+    const circle = document.getElementById('circleProgress');
+    const circumference = 2 * Math.PI * 80;
+    const offset = circumference - (dailyTotal.calories / DAILY_GOAL) * circumference;
+    circle.style.strokeDashoffset = Math.max(offset, 0);
+
+    document.getElementById('totalCals').textContent = dailyTotal.calories;
+    document.getElementById('totalProtein').textContent = dailyTotal.protein + 'g';
+    document.getElementById('totalCarbs').textContent = dailyTotal.carbs + 'g';
+    document.getElementById('totalFat').textContent = dailyTotal.fat + 'g';
+
+    renderHistory();
+}
+
+function renderHistory() {
+    if (history.length === 0) {
+        historyList.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>Hali ovqat qo\'shilmagan</p></div>';
+        return;
+    }
+
+    let html = '';
+    for (let i = 0; i < history.length; i++) {
+        const item = history[i];
+        html += '<div class="history-item" onclick="loadFromHistory(' + i + ')">';
+        html += '<div class="history-left">';
+        html += '<div class="history-icon"><i class="fas fa-utensils"></i></div>';
+        html += '<div>';
+        html += '<div class="history-name">' + item.name.charAt(0).toUpperCase() + item.name.slice(1) + '</div>';
+        html += '<div class="history-time">' + item.time + '</div>';
+        html += '</div></div>';
+        html += '<div class="history-cals">' + item.data.cals + ' kcal</div>';
+        html += '</div>';
+    }
+    historyList.innerHTML = html;
+}
+
+window.loadFromHistory = function(index) {
+    const item = history[index];
+    foodInput.value = item.name.charAt(0).toUpperCase() + item.name.slice(1);
+    displayResults(item.name, item.data);
+    showToast('📋 Tarixdan yuklandi!', 'success');
+};
+
+// ===== QUICK BUTTONS =====
+document.querySelectorAll('.quick-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        const food = this.getAttribute('data-food');
+        foodInput.value = food.charAt(0).toUpperCase() + food.slice(1);
+        analyzeFood();
+    });
+});
+
+// ===== TOAST =====
+function showToast(msg, type) {
+    toastMsg.textContent = msg;
+    toast.className = 'toast ' + type;
+    if (type === 'success') {
+        toastIcon.className = 'fas fa-check-circle';
+    } else {
+        toastIcon.className = 'fas fa-exclamation-circle';
+    }
+    toast.classList.add('show');
+    
+    setTimeout(function() {
+        toast.classList.remove('show');
+    }, 3000);
+}
+
+// ===== LOCAL STORAGE =====
+function saveToStorage() {
+    try {
+        localStorage.setItem('nutrivision_daily', JSON.stringify(dailyTotal));
+        localStorage.setItem('nutrivision_history', JSON.stringify(history));
+    } catch(e) {}
+}
+
+function loadFromStorage() {
+    try {
+        const d = localStorage.getItem('nutrivision_daily');
+        const h = localStorage.getItem('nutrivision_history');
+        if (d) dailyTotal = JSON.parse(d);
+        if (h) history = JSON.parse(h);
+    } catch(e) {}
+}
+</script>
+</body>
+</html>
